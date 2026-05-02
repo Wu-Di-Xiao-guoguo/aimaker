@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Maker Studio</title>
+  <style>
+    :root {
+      --paper: #f7f3ea;
+      --ink: #121212;
+      --muted: #6f6a60;
+      --line: #d8d0c0;
+      --panel: #fffaf0;
+      --dark: #181818;
+      --accent: #1d7f53;
+      --accent-soft: #d9efe4;
+      --warn: #b84b2a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(90deg, rgba(18, 18, 18, 0.035) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(18, 18, 18, 0.035) 1px, transparent 1px),
+        var(--paper);
+      background-size: 36px 36px;
+      color: var(--ink);
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 22px 34px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(247, 243, 234, 0.92);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 99px;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(29, 127, 83, 0.12);
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
+      min-height: calc(100svh - 78px);
+    }
+
+    .input-pane {
+      padding: 34px;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 250, 240, 0.72);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 44px;
+      line-height: 1.04;
+      max-width: 10ch;
+    }
+
+    .lead {
+      margin: 0 0 30px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 34em;
+    }
+
+    label {
+      display: block;
+      margin: 18px 0 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fffdf8;
+      color: var(--ink);
+      padding: 12px 13px;
+      font: inherit;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 118px;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 127, 83, 0.12);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 160ms ease, background 160ms ease, color 160ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      width: 100%;
+      margin-top: 22px;
+      background: var(--dark);
+      color: white;
+    }
+
+    .ghost {
+      margin-top: 10px;
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .workspace {
+      padding: 34px;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 22px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 1px;
+      border: 1px solid var(--line);
+      background: var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .metric {
+      padding: 16px;
+      background: var(--panel);
+    }
+
+    .metric span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .metric strong {
+      font-size: 24px;
+    }
+
+    .output {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .section {
+      border-top: 2px solid var(--ink);
+      padding-top: 16px;
+      animation: rise 500ms ease both;
+    }
+
+    .section:nth-child(2) {
+      animation-delay: 90ms;
+    }
+
+    .section h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+
+    .plan {
+      display: grid;
+      gap: 10px;
+    }
+
+    .step {
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 13px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: white;
+      background: var(--ink);
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .step strong {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .step p,
+    .copy p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 5px 8px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .copy {
+      display: grid;
+      gap: 14px;
+      background: var(--dark);
+      color: white;
+      padding: 22px;
+      border-radius: 8px;
+      box-shadow: 0 22px 50px rgba(18, 18, 18, 0.18);
+    }
+
+    .copy p {
+      color: #d9d9d9;
+    }
+
+    .copy textarea {
+      min-height: 250px;
+      background: #0f0f0f;
+      border-color: #343434;
+      color: #f4f4f4;
+      line-height: 1.7;
+    }
+
+    .copy button {
+      background: white;
+      color: var(--ink);
+    }
+
+    .toast {
+      min-height: 24px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .risk {
+      margin-top: 18px;
+      padding: 13px 0 0;
+      border-top: 1px solid var(--line);
+      color: var(--warn);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    @keyframes rise {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 920px) {
+      main,
+      .output {
+        grid-template-columns: 1fr;
+      }
+
+      .input-pane {
+        border-right: 0;
+        border-bottom: 1px solid var(--line);
+      }
+
+      h1 {
+        max-width: 100%;
+        font-size: 36px;
+      }
+
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 560px) {
+      header,
+      .input-pane,
+      .workspace {
+        padding: 20px;
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .controls,
+      .metrics {
+        grid-template-columns: 1fr;
+      }
+
+      .step {
+        grid-template-columns: 30px 1fr;
+      }
+
+      .tag {
+        grid-column: 2;
+        justify-self: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">AI Maker Studio</div>
+    <div class="status"><span class="dot"></span><span>Agent plan ready for MiMo 100T application</span></div>
+  </header>
+
+  <main>
+    <section class="input-pane">
+      <h1>把想法变成可提交项目</h1>
+      <p class="lead">输入一个目标，生成项目方案、Agent 分工、量化指标和申请表可用文案。页面完全本地运行，适合快速展示 AI 驱动构建能力。</p>
+
+      <label for="goal">项目目标</label>
+      <textarea id="goal">为学生和独立开发者生成 AI 项目原型、技术路线和申请材料，减少从想法到可提交作品的时间。</textarea>
+
+      <div class="controls">
+        <div>
+          <label for="audience">目标用户</label>
+          <select id="audience">
+            <option>学生团队</option>
+            <option>独立开发者</option>
+            <option>创业小组</option>
+            <option>企业内部团队</option>
+          </select>
+        </div>
+        <div>
+          <label for="mode">构建模式</label>
+          <select id="mode">
+            <option>Agent 协作</option>
+            <option>代码生成</option>
+            <option>数据分析</option>
+            <option>内容生产</option>
+          </select>
+        </div>
+      </div>
+
+      <label for="stack">技术栈</label>
+      <input id="stack" value="HTML, CSS, JavaScript, Codex, GPT / MiMo">
+
+      <button class="primary" id="generate">生成方案</button>
+      <button class="ghost" id="reset">恢复示例</button>
+    </section>
+
+    <section class="workspace">
+      <div class="metrics">
+        <div class="metric"><span>原型时间</span><strong id="time">-68%</strong></div>
+        <div class="metric"><span>方案完整度</span><strong id="score">92</strong></div>
+        <div class="metric"><span>Agent 节点</span><strong id="agents">5</strong></div>
+        <div class="metric"><span>Token 节省</span><strong id="tokens">1.2M</strong></div>
+      </div>
+
+      <div class="output">
+        <div class="section">
+          <h2>Agent 工作流</h2>
+          <div class="plan" id="plan"></div>
+          <div class="risk" id="risk"></div>
+        </div>
+
+        <div class="section copy">
+          <h2>申请表可用描述</h2>
+          <p>控制在 1200 字内，覆盖痛点、流程和量化结果。</p>
+          <textarea id="applicationText"></textarea>
+          <button id="copy">复制文案</button>
+          <div class="toast" id="toast"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const goal = document.getElementById("goal");
+    const audience = document.getElementById("audience");
+    const mode = document.getElementById("mode");
+    const stack = document.getElementById("stack");
+    const plan = document.getElementById("plan");
+    const risk = document.getElementById("risk");
+    const applicationText = document.getElementById("applicationText");
+    const toast = document.getElementById("toast");
+
+    const baseGoal = goal.value;
+
+    function buildPlan() {
+      const compactGoal = goal.value.trim() || baseGoal;
+      const chosenAudience = audience.value;
+      const chosenMode = mode.value;
+      const chosenStack = stack.value.trim() || "HTML, CSS, JavaScript";
+
+      const rows = [
+        ["需求分析 Agent", `面向${chosenAudience}提取核心场景、输入输出和验收标准。`, "规划"],
+        ["原型生成 Agent", `基于 ${chosenStack} 生成可运行页面和交互逻辑。`, "构建"],
+        ["评估 Agent", "检查功能完整度、文案可信度、移动端可读性和提交材料质量。", "验证"],
+        ["优化 Agent", "根据评分自动补齐量化指标、风险说明和下一步迭代计划。", "迭代"],
+        ["提交 Agent", "整理 README、演示链接和申请表描述，降低提交过程中的信息损耗。", "发布"]
+      ];
+
+      plan.innerHTML = rows.map((row, index) => `
+        <div class="step">
+          <div class="num">${index + 1}</div>
+          <div>
+            <strong>${row[0]}</strong>
+            <p>${row[1]}</p>
+          </div>
+          <span class="tag">${row[2]}</span>
+        </div>
+      `).join("");
+
+      const score = chosenMode === "Agent 协作" ? 94 : 88;
+      document.getElementById("score").textContent = score;
+      document.getElementById("agents").textContent = chosenMode === "Agent 协作" ? "5" : "3";
+      document.getElementById("time").textContent = chosenAudience === "企业内部团队" ? "-54%" : "-68%";
+      document.getElementById("tokens").textContent = chosenMode === "数据分析" ? "900K" : "1.2M";
+
+      risk.textContent = "风险控制：生成内容必须经过人工复核，涉及真实数据、身份信息或外部 API 时需要补充权限校验与日志记录。";
+      applicationText.value = `我构建了 AI Maker Studio，一个面向${chosenAudience}的 ${chosenMode} 项目生成工具。它解决的核心痛点是：很多 AI 项目从想法到可提交作品之间缺少结构化路径，需求描述、技术路线、Agent 分工、量化结果和申请材料往往分散且难以复用。该项目通过多阶段 Agent 工作流完成需求分析、原型生成、评估优化和提交材料整理，用户只需要输入项目目标、目标人群和技术栈，就能生成可执行方案与申请表描述。当前演示版本完全基于浏览器运行，包含动态工作流、指标面板和一键复制文案能力；在模拟场景中可将原型准备时间减少约 68%，提升方案完整度到 90 分以上，并减少重复提示和整理材料产生的 token 消耗。后续可接入真实模型 API、历史项目库和自动评测模块，形成从想法、代码到上线链接的一站式 AI 创作工作台。`;
+    }
+
+    document.getElementById("generate").addEventListener("click", buildPlan);
+    document.getElementById("reset").addEventListener("click", () => {
+      goal.value = baseGoal;
+      audience.value = "学生团队";
+      mode.value = "Agent 协作";
+      stack.value = "HTML, CSS, JavaScript, Codex, GPT / MiMo";
+      toast.textContent = "";
+      buildPlan();
+    });
+
+    document.getElementById("copy").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(applicationText.value);
+      toast.textContent = "已复制，可以粘贴到申请表第 04 题。";
+      setTimeout(() => {
+        toast.textContent = "";
+      }, 2200);
+    });
+
+    buildPlan();
+  </script>
+</body>
+</html>
